@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vote for Your Favorite Singers</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0a0a0f;
+    color: #f0eaff;
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  .hero {
+    background: linear-gradient(160deg, #1a0533 0%, #0d0d1f 60%, #0a0a0f 100%);
+    padding: 48px 24px 36px;
+    text-align: center;
+    border-bottom: 1px solid #2a1a4a;
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #c084fc;
+    margin-bottom: 10px;
+  }
+
+  .hero h1 {
+    font-size: clamp(26px, 6vw, 42px);
+    font-weight: 700;
+    line-height: 1.15;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+
+  .hero h1 span {
+    color: #c084fc;
+  }
+
+  .hero-sub {
+    font-size: 14px;
+    color: #a78bca;
+    max-width: 360px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* Step indicator */
+  .steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 24px 0 8px;
+  }
+
+  .step-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #2a1a4a;
+    transition: background 0.3s;
+  }
+
+  .step-dot.active { background: #c084fc; }
+  .step-dot.done { background: #7c3aed; }
+
+  /* Cards */
+  .card {
+    background: #12111f;
+    border: 1px solid #2a1a4a;
+    border-radius: 16px;
+    padding: 28px 24px;
+    margin-top: 20px;
+  }
+
+  .card-label {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #7c3aed;
+    margin-bottom: 6px;
+  }
+
+  .card h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #f0eaff;
+    margin-bottom: 18px;
+    line-height: 1.4;
+  }
+
+  input[type="email"] {
+    width: 100%;
+    background: #0d0d1f;
+    border: 1px solid #2a1a4a;
+    border-radius: 10px;
+    color: #f0eaff;
+    font-size: 16px;
+    padding: 14px 16px;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input[type="email"]:focus { border-color: #7c3aed; }
+  input[type="email"]::placeholder { color: #4a3a6a; }
+
+  .error-msg {
+    font-size: 13px;
+    color: #f87171;
+    margin-top: 8px;
+    display: none;
+  }
+
+  /* Singer grid */
+  .singers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .singer-card {
+    position: relative;
+    border-radius: 12px;
+    border: 2px solid #2a1a4a;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+    background: #0d0d1f;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .singer-card:active { transform: scale(0.97); }
+
+  .singer-card.selected {
+    border-color: #c084fc;
+    box-shadow: 0 0 0 1px #7c3aed;
+  }
+
+  .singer-card img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    display: block;
+    background: #1a0533;
+  }
+
+  .singer-info {
+    padding: 10px 12px 12px;
+  }
+
+  .singer-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #f0eaff;
+    line-height: 1.3;
+  }
+
+  .singer-genre {
+    font-size: 11px;
+    color: #7c5aaa;
+    margin-top: 2px;
+  }
+
+  .check-badge {
+    position: absolute;
+    top: 8px; right: 8px;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: #7c3aed;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .singer-card.selected .check-badge {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .check-badge svg { width: 14px; height: 14px; stroke: #fff; fill: none; stroke-width: 2.5; }
+
+  .vote-counter {
+    text-align: center;
+    font-size: 13px;
+    color: #7c5aaa;
+    margin-top: 14px;
+  }
+
+  .vote-counter strong { color: #c084fc; }
+
+  /* Buttons */
+  .btn {
+    width: 100%;
+    padding: 15px;
+    border-radius: 10px;
+    border: none;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    margin-top: 20px;
+    letter-spacing: 0.02em;
+  }
+
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: #7c3aed;
+    color: #fff;
+  }
+
+  .btn-primary:disabled {
+    background: #2a1a4a;
+    color: #4a3a6a;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Success */
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 60px 24px;
+  }
+
+  .success-screen.visible { display: block; }
+
+  .check-circle {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: #14532d;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .check-circle svg {
+    width: 40px; height: 40px;
+    stroke: #4ade80;
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .success-screen h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #4ade80;
+    margin-bottom: 8px;
+  }
+
+  .success-screen p {
+    color: #a78bca;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* Sending overlay */
+  .sending-msg {
+    text-align: center;
+    font-size: 14px;
+    color: #7c5aaa;
+    margin-top: 10px;
+    display: none;
+  }
+
+  @media (max-width: 400px) {
+    .singers-grid { grid-template-columns: repeat(2, 1fr); }
+    .hero { padding: 36px 16px 28px; }
+    .card { padding: 22px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <p class="hero-eyebrow">Votación Festival de Cantantes 19 de Junio</p>
+  <h1>Cuéntanos, ¿quién se robó<br><span> el show esta noche?</span></h1>
+  <p class="hero-sub">Vota por tus 2 cantantes de rueda favoritos.</p>
+</div>
+
+<div class="container">
+
+  <!-- Step dots -->
+  <div class="steps">
+    <div class="step-dot active" id="dot1"></div>
+    <div class="step-dot" id="dot2"></div>
+  </div>
+
+  <!-- Step 1: Email -->
+  <div id="step1">
+    <div class="card">
+      <p class="card-label">Paso 1 de 2</p>
+      <h2>Introduce tu correo electrónico</h2>
+      <input type="email" id="emailInput" placeholder="nombre@ejemplo.com" autocomplete="email" inputmode="email">
+      <p class="error-msg" id="emailError">Por favor introduce un correo electrónico válido.</p>
+    </div>
+    <button class="btn btn-primary" onclick="goToStep2()">Continuar →</button>
+  </div>
+
+  <!-- Step 2: Singers -->
+  <div id="step2" style="display:none;">
+    <div class="card">
+      <p class="card-label">Paso 2 de 2</p>
+      <h2>Elige a tus 2 cantantes de rueda favoritos de esta noche:</h2>
+
+      <div class="singers-grid" id="singersGrid">
+        <!-- Populated by JS -->
+      </div>
+
+      <p class="vote-counter" id="voteCounter">Selecciona <strong>2</strong> cantantes para continuar</p>
+      <p class="error-msg" id="singerError">Debes seleccionar exactamente 2 cantantes de rueda.</p>
+    </div>
+
+    <p class="sending-msg" id="sendingMsg">⏳ Mandándo tu voto…</p>
+    <button class="btn btn-primary" id="submitBtn" onclick="submitVote()" disabled>Terminar mi votación</button>
+  </div>
+
+  <!-- Success -->
+  <div class="success-screen" id="successScreen">
+    <div class="check-circle">
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    </div>
+    <h2>Voto completado!</h2>
+    <p>Gracias por asistir y votar. Tu voto ha sido registrado exitosamente. ¡Espera por los resultados! </p>
+  </div>
+
+</div>
+
+<script>
+// ─── CONFIGURATION ───────────────────────────────────────────────────────────
+// REPLACE this URL with your Google Apps Script Web App URL after deploying it
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbznCsuY6EL2oYuw8TerBExwiFaORuKltcGdpyRl64kwu5h1WmwhI0KwkxTPzbBxh7jd/exec";
+
+// ─── SINGERS DATA ─────────────────────────────────────────────────────────────
+// Replace photo URLs with your actual singer images (hosted on Google Drive, Imgur, etc.)
+// For Google Drive images use: https://drive.google.com/uc?export=view&id=FILE_ID
+const singers = [
+  { id: 1, name: "Ana Karen", genre: "Azúcar Dance Studio", photo: "https://res.cloudinary.com/dzv6jv2jk/image/upload/v1781575619/Ana_Karen_ADS_valb1q.jpg" },
+  { id: 2, name: "Rubén Hernández", genre: "Azcapotzalco Baila Casino",       photo: "https://res.cloudinary.com/dzv6jv2jk/image/upload/v1781575619/Ruben_Hdz_ABC_cex5ij.jpg" },
+  { id: 3, name: "Julián Pineda", genre: "Tribu Timbera",     photo: "https://res.cloudinary.com/dzv6jv2jk/image/upload/v1781576134/Julian_Pineda_TT_jt7qxh.jpg" },
+  { id: 4, name: "Jordi Legorreta", genre: "Salsa Condesa",        photo: "https://res.cloudinary.com/dzv6jv2jk/image/upload/v1780981980/Jordi_Lego_SC_idajii.jpg" },
+  { id: 5, name: "José Luis Flores", genre: "PAB",      photo: "https://res.cloudinary.com/dzv6jv2jk/image/upload/v1780982100/Jose_Luis_PAB_rjyfsu.jpg" },
+  { id: 6, name: "Iván Soria", genre: "Emporio Salsa",   photo: "https://res.cloudinary.com/dzv6jv2jk/image/upload/v1781413338/Ivan_Soria_ES_mjelmk.jpg" },
+];
+// ─────────────────────────────────────────────────────────────────────────────
+
+let selected = [];
+
+function buildGrid() {
+  const grid = document.getElementById("singersGrid");
+  grid.innerHTML = singers.map(s => `
+    <div class="singer-card" id="card-${s.id}" onclick="toggleSinger(${s.id})">
+      <img src="${s.photo}" alt="${s.name}" loading="lazy">
+      <div class="singer-info">
+        <div class="singer-name">${s.name}</div>
+        <div class="singer-genre">${s.genre}</div>
+      </div>
+      <div class="check-badge">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </div>
+    </div>
+  `).join("");
+}
+
+function toggleSinger(id) {
+  const idx = selected.indexOf(id);
+  if (idx > -1) {
+    selected.splice(idx, 1);
+    document.getElementById("card-" + id).classList.remove("selected");
+  } else {
+    if (selected.length >= 2) return;
+    selected.push(id);
+    document.getElementById("card-" + id).classList.add("selected");
+  }
+  updateCounter();
+}
+
+function updateCounter() {
+  const remaining = 2 - selected.length;
+  const counter = document.getElementById("voteCounter");
+  const btn = document.getElementById("submitBtn");
+
+  if (selected.length === 0) {
+    counter.innerHTML = "Selecciona <strong>2</strong> cantantes para continuar";
+  } else if (selected.length === 1) {
+    counter.innerHTML = "Selecciona <strong>1</strong> cantante más";
+  } else {
+    counter.innerHTML = "<strong>¡Perfecto!</strong> Haz seleccionado 2 cantantes de rueda ✓";
+  }
+
+  btn.disabled = selected.length !== 2;
+}
+
+function goToStep2() {
+  const email = document.getElementById("emailInput").value.trim();
+  const err = document.getElementById("emailError");
+  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!re.test(email)) {
+    err.style.display = "block";
+    return;
+  }
+  err.style.display = "none";
+  document.getElementById("step1").style.display = "none";
+  document.getElementById("step2").style.display = "block";
+  document.getElementById("dot1").classList.replace("active", "done");
+  document.getElementById("dot2").classList.add("active");
+}
+
+async function submitVote() {
+  if (selected.length !== 2) {
+    document.getElementById("singerError").style.display = "block";
+    return;
+  }
+
+  const email = document.getElementById("emailInput").value.trim();
+  const singer1 = singers.find(s => s.id === selected[0]).name;
+  const singer2 = singers.find(s => s.id === selected[1]).name;
+
+  document.getElementById("submitBtn").disabled = true;
+  document.getElementById("sendingMsg").style.display = "block";
+
+  const payload = { email, singer1, singer2, timestamp: new Date().toISOString() };
+
+  try {
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {
+    // no-cors: fetch resolves as opaque — treated as success
+  }
+
+  document.getElementById("step2").style.display = "none";
+  document.getElementById("successScreen").classList.add("visible");
+  document.getElementById("dot2").classList.replace("active", "done");
+}
+
+buildGrid();
+</script>
+</body>
+</html>
